@@ -34,6 +34,10 @@ var Cmds map[string]string
 var nonstdCmds []string
 var nonstdCmdDefs map[string]string
 
+// implodingCmds tracks commands whose alias or function definition is being
+// imploded, so a recursive definition cannot recurse forever.
+var implodingCmds = map[string]bool{}
+
 type shellEnv struct {
 	Aliases   []string
 	AliasDefs map[string]string
@@ -121,9 +125,16 @@ func getCmdTypes(cmd string) ([]*cmdType, error) {
 	for _, ct := range cmdTypes[0:1] {
 
 		if ct.Type == "alias" || ct.Type == "function" {
-			line, err := ImplodeSh(ct.Def)
-			if err != nil {
-				log.Warningf("could not implode shell: %v", err)
+			line := ct.Def
+			if !implodingCmds[cmd] {
+				implodingCmds[cmd] = true
+				var err error
+				line, err = ImplodeSh(ct.Def)
+				delete(implodingCmds, cmd)
+				if err != nil {
+					log.Warningf("could not implode shell: %v", err)
+					line = ct.Def
+				}
 			}
 			nonstdCmdDefs[cmd] = fmt.Sprintf("# %s is %s: %s", cmd, ct.Type, line)
 		} else if ct.Type == "file" {

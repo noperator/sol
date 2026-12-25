@@ -185,3 +185,27 @@ func TestComplex(t *testing.T) {
 		}
 	}
 }
+
+func TestImplodeRecursiveCommandDef(t *testing.T) {
+	Cfg = SolCfg{Env: true}
+	env = &shellEnv{
+		AliasDefs: map[string]string{"grep": "grep --color"},
+		FuncDefs:  map[string]string{"loop": "loop"},
+		Builtins:  []string{},
+		Keywords:  []string{},
+		Paths:     []string{},
+	}
+	nonstdCmds = []string{}
+	nonstdCmdDefs = map[string]string{}
+	implodingCmds = map[string]bool{}
+
+	for _, in := range []string{"grep foo", "loop"} {
+		out, err := ImplodeSh(in)
+		if err != nil {
+			t.Fatalf("ImplodeSh(%q) error: %v", in, err)
+		}
+		if out != in {
+			t.Errorf("ImplodeSh(%q) = %q", in, out)
+		}
+	}
+}

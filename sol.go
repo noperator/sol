@@ -36,6 +36,7 @@ func Format(src string) (string, error) {
 
 		nonstdCmds = []string{}
 		nonstdCmdDefs = map[string]string{}
+		implodingCmds = map[string]bool{}
 
 		env, err = getShellEnv()
 		if err != nil {
