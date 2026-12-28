@@ -35,10 +35,8 @@ var nonstdCmds []string
 var nonstdCmdDefs map[string]string
 
 type shellEnv struct {
-	Aliases   []string
 	AliasDefs map[string]string
 	Keywords  []string
-	Funcs     []string
 	FuncDefs  map[string]string
 	Builtins  []string
 	Vars      []string
@@ -284,13 +282,6 @@ func getAliasDefs() (map[string]string, error) {
 func getShellEnv() (*shellEnv, error) {
 	env := &shellEnv{}
 
-	// Aliases
-	aliases, err := exec.Command("bash", "-ic", "compgen -a").Output()
-	if err != nil {
-		return nil, fmt.Errorf("could not get aliases: %w", err)
-	}
-	env.Aliases = strings.Split(string(aliases), "\n")
-
 	// AliasDefs
 	aliasDefs, err := getAliasDefs()
 	if err != nil {
@@ -304,13 +295,6 @@ func getShellEnv() (*shellEnv, error) {
 		return nil, fmt.Errorf("could not get builtins: %w", err)
 	}
 	env.Builtins = strings.Split(string(builtins), "\n")
-
-	// Funcs
-	funcs, err := exec.Command("bash", "-ic", "compgen -A function").Output()
-	if err != nil {
-		return nil, fmt.Errorf("could not get funcs: %w", err)
-	}
-	env.Funcs = strings.Split(string(funcs), "\n")
 
 	// FuncDefs
 	funcDefs, err := getFuncDefs()
